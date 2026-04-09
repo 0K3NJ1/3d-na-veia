@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #0A0E1A;
+  color: #e2e8f0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0E1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.5);
+}
+
+/* Glassmorphism card */
+@layer components {
+  .glass-card {
+    @apply bg-bg-glass backdrop-blur-md border border-neon-cyan/20 rounded-2xl p-6 shadow-neon-cyan;
+    background: rgba(17, 24, 39, 0.8);
+  }
+
+  .glass-card-purple {
+    @apply bg-bg-glass backdrop-blur-md border border-neon-purple/20 rounded-2xl p-6 shadow-neon-purple;
+    background: rgba(17, 24, 39, 0.8);
+  }
+
+  .glass-card-green {
+    @apply bg-bg-glass backdrop-blur-md border border-neon-green/20 rounded-2xl p-6 shadow-neon-green;
+    background: rgba(17, 24, 39, 0.8);
+  }
+
+  .neon-btn {
+    @apply bg-neon-cyan text-bg-primary font-bold py-3 px-6 rounded-xl transition-all duration-300;
+  }
+
+  .neon-btn:hover {
+    @apply shadow-neon-cyan;
+    transform: translateY(-2px);
+  }
+
+  .neon-input {
+    @apply bg-bg-secondary border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:border-neon-cyan focus:outline-none focus:ring-1 focus:ring-neon-cyan/50 transition-all duration-200 w-full;
+  }
+}
+
+/* Animated grid background */
+.animated-grid {
+  background-image: 
+    linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-shift 20s linear infinite;
+}
+
+@keyframes grid-shift {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+/* Subtle glow effect */
+.glow-cyan {
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+.glow-green {
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.glow-purple {
+  text-shadow: 0 0 10px rgba(123, 47, 255, 0.5);
+}
+
+/* Circuit pattern for backgrounds */
+.circuit-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300E5FF' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Number input arrows hidden */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
