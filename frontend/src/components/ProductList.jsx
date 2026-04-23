@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Trash2, Package, AlertTriangle, ImageIcon } from 'lucide-react';
+import { Trash2, Package } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import ModelViewer from './ModelViewer';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -15,6 +17,7 @@ export default function ProductList() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [deletingId, setDeletingId] = useState(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetchProducts();
@@ -49,7 +52,7 @@ export default function ProductList() {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-96">
-                <div className="w-12 h-12 border-4 border-neon-cyan/30 border-t-neon-cyan rounded-full animate-spin" />
+                <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
             </div>
         );
     }
@@ -57,70 +60,80 @@ export default function ProductList() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-white">Meus Produtos</h1>
-                <span className="text-gray-400 text-sm">{products.length} produto(s)</span>
+                <h1 className="text-3xl font-bold text-on-background display-font">Meus Produtos</h1>
+                <span className="text-outline-variant text-sm">{products.length} produto(s)</span>
             </div>
 
             {products.length === 0 ? (
-                <div className="glass-card text-center py-16">
-                    <Package className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-                    <h3 className="text-xl text-gray-400 mb-2">Nenhum produto salvo</h3>
-                    <p className="text-gray-500 text-sm">
+                <div className="surface-high p-6 text-center py-16 border border-dashed border-outline-variant/30">
+                    <Package className="w-16 h-16 text-outline-variant/60 mx-auto mb-4" />
+                    <h3 className="text-xl text-outline-variant mb-2">Nenhum produto salvo</h3>
+                    <p className="text-outline-variant/80 text-sm mb-4">
                         Use a calculadora para criar e salvar seu primeiro produto.
                     </p>
+                    <button
+                        onClick={() => navigate('/calculator')}
+                        className="btn-primary inline-flex cursor-pointer border-none"
+                    >
+                        Criar Produto
+                    </button>
                 </div>
             ) : (
                 <div className="grid gap-4">
                     {products.map((product) => (
                         <div
                             key={product.id}
-                            className="glass-card flex items-center gap-4 hover:border-neon-cyan/40 transition-all duration-200"
+                            className="surface-high p-4 flex items-center gap-4 hover:border-primary/40 focus-within:border-primary/40 border border-transparent transition-all duration-200"
                         >
-                            {/* Product Image */}
+                            {/* Product Image or 3D Model */}
                             <div className="flex-shrink-0">
-                                {product.image ? (
+                                {product.model_3d ? (
+                                    <div className="w-24 h-24">
+                                        <ModelViewer url={product.model_3d} />
+                                    </div>
+                                ) : product.image ? (
                                     <img
                                         src={product.image}
                                         alt={product.name}
-                                        className="w-16 h-16 object-cover rounded-xl border border-neon-cyan/20"
+                                        className="w-16 h-16 object-cover rounded-xl border border-primary/20"
                                     />
                                 ) : (
-                                    <div className="w-16 h-16 rounded-xl bg-bg-secondary border border-gray-700 flex items-center justify-center">
-                                        <Package className="w-7 h-7 text-gray-600" />
+                                    <div className="w-16 h-16 rounded-xl bg-surface-low border border-surface-highest flex items-center justify-center">
+                                        <Package className="w-7 h-7 text-outline-variant/60" />
                                     </div>
                                 )}
                             </div>
                             <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
-                                    <h3 className="text-lg font-semibold text-white">{product.name}</h3>
-                                    <span className="text-xs px-2 py-0.5 rounded-full bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20">
+                                    <h3 className="text-lg font-semibold text-on-background">{product.name}</h3>
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                                         {product.marketplace}
                                     </span>
-                                    <span className="text-xs px-2 py-0.5 rounded-full bg-neon-purple/10 text-neon-purple border border-neon-purple/20">
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
                                         {product.category}
                                     </span>
                                 </div>
 
                                 <div className="flex items-center gap-6 text-sm">
                                     <div>
-                                        <span className="text-gray-500">Custo: </span>
-                                        <span className="text-gray-300">{formatBRL(product.total_cost)}</span>
+                                        <span className="text-outline-variant">Custo: </span>
+                                        <span className="text-on-background/80">{formatBRL(product.total_cost)}</span>
                                     </div>
                                     <div>
-                                        <span className="text-gray-500">Preço: </span>
-                                        <span className="text-neon-cyan font-semibold">{formatBRL(product.suggested_price)}</span>
+                                        <span className="text-outline-variant">Preço: </span>
+                                        <span className="text-primary font-semibold">{formatBRL(product.suggested_price)}</span>
                                     </div>
                                     <div>
-                                        <span className="text-gray-500">Lucro: </span>
+                                        <span className="text-outline-variant">Lucro: </span>
                                         <span className="text-neon-green font-semibold">{formatBRL(product.profit)}</span>
                                     </div>
                                     <div>
-                                        <span className="text-gray-500">Peso: </span>
-                                        <span className="text-gray-300">{product.weight_g}g</span>
+                                        <span className="text-outline-variant">Peso: </span>
+                                        <span className="text-on-background/80">{product.weight_g}g</span>
                                     </div>
                                     <div>
-                                        <span className="text-gray-500">Tempo: </span>
-                                        <span className="text-gray-300">{product.print_time_hours}h</span>
+                                        <span className="text-outline-variant">Tempo: </span>
+                                        <span className="text-on-background/80">{product.print_time_hours}h</span>
                                     </div>
                                 </div>
                             </div>
@@ -128,7 +141,7 @@ export default function ProductList() {
                             <button
                                 onClick={() => handleDelete(product.id)}
                                 disabled={deletingId === product.id}
-                                className="text-gray-500 hover:text-neon-red transition-colors p-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50"
+                                className="text-outline-variant hover:text-neon-red transition-colors p-2 rounded-lg hover:bg-neon-red/10 disabled:opacity-50 cursor-pointer"
                             >
                                 <Trash2 className="w-5 h-5" />
                             </button>

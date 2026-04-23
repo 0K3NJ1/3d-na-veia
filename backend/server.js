@@ -6,20 +6,43 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { initDb } = require('./db');
+const { initStorage } = require('./storage');
 const { registerUser, loginUser, getUserById } = require('./auth');
 const { validateBody, loginSchema, registerSchema } = require('./validation');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Trust proxy (Render, Railway, etc.)
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(helmet());
+
+// CORS dinâmico — aceita localhost em dev e FRONTEND_URL em produção
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: function (origin, callback) {
+        // Permitir requests sem origin (mobile apps, curl, etc)
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+            return callback(null, true);
+        }
+        callback(new Error('Not allowed by CORS'));
+    },
     credentials: true
 }));
 
 app.use(express.json({ limit: '1mb' }));
+
+// Servir a pasta uploads para que o R3F consiga carregar o .stl
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret === 'uma_string_aleatoria_segura_aqui') {
@@ -68,6 +91,7 @@ const requireAdmin = (req, res, next) => {
 
 async function startServer() {
     await initDb();
+    await initStorage();
 
     // Rate limiting para rotas de autenticação
     const authLimiter = rateLimit({
@@ -139,8 +163,8 @@ async function startServer() {
         res.json({ status: 'ok', timestamp: new Date().toISOString() });
     });
 
-    app.listen(PORT, () => {
-        console.log(`🚀 3D NA VEIA backend running on http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`🚀 3D NA VEIA backend running on http://0.0.0.0:${PORT}`);
     });
 }
 

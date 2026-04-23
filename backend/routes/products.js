@@ -1,7 +1,22 @@
 const express = require('express');
 const router = express.Router();
 const { getDb } = require('../db');
+const { uploadFile } = require('../storage');
 const { validateBody, validateParams, createProductSchema, updateProductSchema, idParamSchema } = require('../validation');
+const multer = require('multer');
+
+// Multer em memória — o arquivo vai direto para Supabase Storage
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 50 * 1024 * 1024 }, // Limite de 50MB p/ STLs
+    fileFilter: (req, file, cb) => {
+        if (file.originalname.toLowerCase().match(/\.(stl|obj)$/)) {
+            cb(null, true);
+        } else {
+            cb(new Error('Apenas arquivos .stl e .obj são suportados.'));
+        }
+    }
+});
 
 const round2 = (v) => Math.round(v * 100) / 100;
 
@@ -61,12 +76,26 @@ router.get('/:id', validateParams(idParamSchema), async (req, res) => {
     }
 });
 
+// POST /api/products/upload-3d — Upload para Supabase Storage
+router.post('/upload-3d', upload.single('modelFile'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'Nenhum arquivo enviado ou formato inválido.' });
+        }
+        const publicUrl = await uploadFile(req.file.buffer, req.file.originalname);
+        res.json({ url: publicUrl });
+    } catch (err) {
+        console.error('Erro no upload 3D:', err.message);
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // POST /api/products
 router.post('/', validateBody(createProductSchema), async (req, res) => {
     try {
         const db = getDb();
         const {
-            name, image, material_type, material_description,
+            name, image, model_3d, material_type, material_description,
             weight_g, price_per_kg, print_time_hours,
             energy_cost_kwh, packaging_cost, failure_rate, extra_costs,
             marketplace, category, markup_percent, marketplace_fee
@@ -79,16 +108,16 @@ router.post('/', validateBody(createProductSchema), async (req, res) => {
 
         const { rows } = await db.query(`
             INSERT INTO products (
-                user_id, name, image, material_type, material_description,
+                user_id, name, image, model_3d, material_type, material_description,
                 weight_g, price_per_kg, print_time_hours,
                 energy_cost_kwh, packaging_cost, failure_rate, extra_costs,
                 marketplace, category, markup_percent, marketplace_fee,
                 total_cost, suggested_price, profit
             ) VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
             ) RETURNING *
         `, [
-            req.user.id, name.trim(), image, material_type, material_description,
+            req.user.id, name.trim(), image, model_3d, material_type, material_description,
             weight_g, price_per_kg, print_time_hours,
             energy_cost_kwh, packaging_cost, failure_rate, extra_costs,
             marketplace, category, markup_percent, marketplace_fee,
@@ -119,6 +148,7 @@ router.put('/:id', validateParams(idParamSchema), async (req, res) => {
         const merged = {
             name: req.body.name ?? existing.name,
             image: req.body.image !== undefined ? req.body.image : existing.image,
+            model_3d: req.body.model_3d !== undefined ? req.body.model_3d : existing.model_3d,
             material_type: req.body.material_type ?? existing.material_type,
             material_description: req.body.material_description ?? existing.material_description,
             weight_g: req.body.weight_g !== undefined ? req.body.weight_g : parseFloat(existing.weight_g),
@@ -140,7 +170,7 @@ router.put('/:id', validateParams(idParamSchema), async (req, res) => {
         }
 
         const {
-            name, image, material_type, material_description,
+            name, image, model_3d, material_type, material_description,
             weight_g, price_per_kg, print_time_hours,
             energy_cost_kwh, packaging_cost, failure_rate, extra_costs,
             marketplace, category, markup_percent, marketplace_fee
@@ -153,15 +183,15 @@ router.put('/:id', validateParams(idParamSchema), async (req, res) => {
 
         const { rows } = await db.query(`
             UPDATE products SET
-                name = $1, image = $2, material_type = $3, material_description = $4,
-                weight_g = $5, price_per_kg = $6, print_time_hours = $7,
-                energy_cost_kwh = $8, packaging_cost = $9, failure_rate = $10, extra_costs = $11,
-                marketplace = $12, category = $13, markup_percent = $14, marketplace_fee = $15,
-                total_cost = $16, suggested_price = $17, profit = $18
-            WHERE id = $19 AND user_id = $20
+                name = $1, image = $2, model_3d = $3, material_type = $4, material_description = $5,
+                weight_g = $6, price_per_kg = $7, print_time_hours = $8,
+                energy_cost_kwh = $9, packaging_cost = $10, failure_rate = $11, extra_costs = $12,
+                marketplace = $13, category = $14, markup_percent = $15, marketplace_fee = $16,
+                total_cost = $17, suggested_price = $18, profit = $19
+            WHERE id = $20 AND user_id = $21
             RETURNING *
         `, [
-            name.trim(), image, material_type, material_description,
+            name.trim(), image, model_3d, material_type, material_description,
             weight_g, price_per_kg, print_time_hours,
             energy_cost_kwh, packaging_cost, failure_rate, extra_costs,
             marketplace, category, markup_percent, marketplace_fee,

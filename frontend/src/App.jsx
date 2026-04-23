@@ -13,10 +13,10 @@ function ProtectedRoute({ children, adminOnly = false }) {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-bg-primary flex items-center justify-center">
+            <div className="min-h-screen bg-surface flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 border-4 border-neon-cyan/30 border-t-neon-cyan rounded-full animate-spin" />
-                    <p className="text-gray-400 text-sm">Carregando...</p>
+                    <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    <p className="text-outline-variant text-sm">Carregando...</p>
                 </div>
             </div>
         );
@@ -26,7 +26,7 @@ function ProtectedRoute({ children, adminOnly = false }) {
     if (adminOnly && user.role !== 'admin') return <Navigate to="/dashboard" replace />;
 
     return (
-        <div className="flex min-h-screen bg-bg-primary">
+        <div className="flex min-h-screen bg-surface">
             <Sidebar />
             <main className="flex-1 ml-64 p-8 overflow-auto">
                 {children}

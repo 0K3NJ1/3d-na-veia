@@ -7,16 +7,17 @@ import {
     TrendingUp,
     Tag,
     Megaphone,
-    Printer,
     Youtube,
     HelpCircle,
     LogOut,
-    Shield
+    Shield,
+    Box
 } from 'lucide-react';
 
 const menuItems = [
-    { icon: Calculator, label: 'Calculadora', path: '/calculator' },
     { icon: LayoutDashboard, label: 'Painel', path: '/dashboard' },
+    { icon: Box, label: 'Produtos', path: '/products' },
+    { icon: Calculator, label: 'Calculadora', path: '/calculator' },
 ];
 
 const bottomLinks = [
@@ -34,48 +35,48 @@ export default function Sidebar() {
     }
 
     return (
-        <aside className="fixed left-0 top-0 h-screen w-64 bg-bg-secondary border-r border-neon-cyan/30 flex flex-col z-50">
+        <aside className="fixed left-0 top-0 h-screen w-64 bg-surface-low/80 backdrop-blur-[20px] shadow-[inset_1px_1px_0_rgba(0,229,255,0.1)] flex flex-col z-50">
             {/* Logo */}
-            <div className="p-6 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center">
-                    <Printer className="w-5 h-5 text-white" />
+            <div className="p-8 flex items-center gap-3">
+                <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center -ml-2">
+                    <img src="/logo.png" alt="3D Na Veia Logo" className="w-full h-full object-contain hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_8px_rgba(14,211,207,0.4)]" />
                 </div>
-                <div>
-                    <span className="text-lg font-bold text-white">3D </span>
-                    <span className="text-lg font-bold text-neon-cyan">NA VEIA</span>
+                <div className="display-font tracking-tight">
+                    <span className="text-xl font-bold text-on-background">3D </span>
+                    <span className="text-xl font-bold gradient-text-cyan glow-cyan">NA VEIA</span>
                 </div>
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 px-3 py-4 space-y-1">
+            <nav className="flex-1 px-4 py-4 space-y-2">
                 {allowedMenuItems.map((item) => {
-                    const isActive = location.pathname === item.path;
+                    const isActive = location.pathname.startsWith(item.path);
                     const Icon = item.icon;
                     return (
                         <button
                             key={item.label}
                             onClick={() => item.path !== '#' && navigate(item.path)}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-                                ? 'bg-neon-cyan/10 border-l-2 border-neon-cyan text-neon-cyan'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5 border-l-2 border-transparent'
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 cursor-pointer ${isActive
+                                ? 'bg-secondary/10 border-l-2 border-secondary text-on-background shadow-[inset_0_0_20px_rgba(233,102,255,0.05)]'
+                                : 'text-outline-variant hover:text-on-background hover:bg-surface-high/50 border-l-2 border-transparent'
                                 }`}
                         >
-                            <Icon className="w-5 h-5" />
-                            <span>{item.label}</span>
+                            <Icon className={`w-5 h-5 ${isActive ? 'text-secondary' : ''}`} />
+                            <span className={isActive ? 'font-semibold' : ''}>{item.label}</span>
                         </button>
                     );
                 })}
             </nav>
 
             {/* Bottom section */}
-            <div className="px-3 py-4 border-t border-gray-800 space-y-1">
+            <div className="px-4 py-6 space-y-2">
                 {bottomLinks.map((item) => {
                     const Icon = item.icon;
                     return (
                         <a
                             key={item.label}
                             href={item.href}
-                            className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-200"
+                            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-outline-variant hover:text-on-background hover:bg-surface-high/50 transition-all duration-300 cursor-pointer"
                         >
                             <Icon className="w-5 h-5" />
                             <span>{item.label}</span>
@@ -85,7 +86,7 @@ export default function Sidebar() {
 
                 <button
                     onClick={logout}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-gray-400 hover:text-neon-red hover:bg-red-500/5 transition-all duration-200"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-outline-variant hover:text-neon-red hover:bg-neon-red/10 transition-all duration-300 cursor-pointer"
                 >
                     <LogOut className="w-5 h-5" />
                     <span>Sair</span>
@@ -93,17 +94,17 @@ export default function Sidebar() {
 
                 {/* User info */}
                 {user && (
-                    <div className="flex items-center gap-3 px-4 py-3 mt-3 rounded-lg bg-white/5">
+                    <div className="flex items-center gap-3 px-4 py-4 mt-4 rounded-xl bg-surface-high/50 border border-primary/5 shadow-inner">
                         {user.avatar ? (
-                            <img src={user.avatar} alt="" className="w-8 h-8 rounded-full" />
+                            <img src={user.avatar} alt="" className="w-9 h-9 rounded-full ring-2 ring-primary/20" />
                         ) : (
-                            <div className="w-8 h-8 rounded-full bg-neon-cyan/20 flex items-center justify-center text-neon-cyan text-sm font-bold">
-                                {(user.name || 'U')[0]}
+                            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold ring-1 ring-primary/30 shadow-ambient-primary">
+                                {(user.name || 'U')[0].toUpperCase()}
                             </div>
                         )}
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm text-white font-medium truncate">{user.name || 'User'}</p>
-                            <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                            <p className="text-sm text-on-background font-medium truncate">{user.name || 'User'}</p>
+                            <p className="text-xs text-outline-variant truncate">{user.email}</p>
                         </div>
                     </div>
                 )}

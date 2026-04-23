@@ -21,6 +21,7 @@ const createProductSchema = z.object({
         .nullable()
         .optional()
         .default(null),
+    model_3d: z.string().max(2000, 'URL do modelo muito grande.').nullable().optional().default(null),
     material_type: z.string().max(50).optional().default('PLA'),
     material_description: z.string().max(500).optional().default(''),
     weight_g: z.number().nonnegative('Peso não pode ser negativo.').max(100000).optional().default(0),
